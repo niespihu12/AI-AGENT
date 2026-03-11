@@ -71,31 +71,34 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           enableSystem
           disableTransitionOnChange
         >
-          <header className="fixed top-0 left-0 z-50 hidden w-full flex-row justify-between p-6 md:flex">
+          <header className="fixed top-0 left-0 z-50 hidden w-full flex-row items-center justify-between px-8 py-5 md:flex">
             <a
               target="_blank"
               rel="noopener noreferrer"
-              href="https://livekit.io"
-              className="scale-100 transition-transform duration-300 hover:scale-110"
+              href="https://grupoaos.com/"
+              className="flex items-center gap-2 transition-opacity duration-300 hover:opacity-80"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logo} alt={`${companyName} Logo`} className="block size-6 dark:hidden" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {/* AION logo */}
               <img
-                src={logoDark ?? logo}
-                alt={`${companyName} Logo`}
-                className="hidden size-6 dark:block"
+                src="/Imagen/aion-logo-black.svg"
+                alt="AION by AOS"
+                className="block h-auto w-24 dark:hidden"
+              />
+              <img
+                src="/Imagen/aion-logo.svg"
+                alt="AION by AOS"
+                className="hidden h-auto w-24 dark:block"
               />
             </a>
-            <span className="text-foreground font-mono text-xs font-bold tracking-wider uppercase">
-              Built with{' '}
+            <span className="text-muted-foreground text-xs font-medium tracking-wider">
+              by{' '}
               <a
                 target="_blank"
                 rel="noopener noreferrer"
-                href="https://docs.livekit.io/agents"
-                className="underline underline-offset-4"
+                href="https://grupoaos.com/"
+                className="font-semibold transition-colors hover:text-[#E94E9A]"
               >
-                LiveKit Agents
+                Grupo AOS
               </a>
             </span>
           </header>

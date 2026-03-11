@@ -30,7 +30,7 @@ const motionAnimationProps = {
   exit: 'hidden',
 };
 
-const agentChatIndicatorVariants = cva('bg-muted-foreground inline-block size-2.5 rounded-full', {
+const agentChatIndicatorVariants = cva('bg-[#E94E9A] inline-block size-2.5 rounded-full', {
   variants: {
     size: {
       sm: 'size-2.5',

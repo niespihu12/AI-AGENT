@@ -44,7 +44,7 @@ export function App({ appConfig }: AppProps) {
       <main className="grid h-svh grid-cols-1 place-content-center">
         <ViewController appConfig={appConfig} />
       </main>
-      <StartAudioButton label="Start Audio" />
+      <StartAudioButton label="Iniciar Audio" />
       <Toaster
         icons={{
           warning: <WarningIcon weight="bold" />,

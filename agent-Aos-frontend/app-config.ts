@@ -33,9 +33,10 @@ export interface AppConfig {
 }
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
-  companyName: 'LiveKit',
-  pageTitle: 'LiveKit Voice Agent',
-  pageDescription: 'A voice agent built with LiveKit',
+  companyName: 'AION by AOS',
+  pageTitle: 'AION — Agente de Voz IA',
+  pageDescription:
+    'Asistente inteligente de voz impulsado por AION, la plataforma de agentes IA de Grupo AOS',
 
   supportsChatInput: true,
   supportsVideoInput: true,
@@ -43,26 +44,16 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: true,
 
   logo: '/lk-logo.svg',
-  accent: '#002cf2',
+  accent: '#E94E9A',
   logoDark: '/lk-logo-dark.svg',
-  accentDark: '#1fd5f9',
-  startButtonText: 'Start call',
+  accentDark: '#E94E9A',
+  startButtonText: 'Iniciar llamada',
 
-  // optional: audio visualization configuration
-  // audioVisualizerType: 'bar',
-  // audioVisualizerColor: '#002cf2',
-  // audioVisualizerColorDark: '#1fd5f9',
-  // audioVisualizerColorShift: 0.3,
-  // audioVisualizerBarCount: 5,
-  // audioVisualizerType: 'radial',
-  // audioVisualizerRadialBarCount: 24,
-  // audioVisualizerRadialRadius: 100,
-  // audioVisualizerType: 'grid',
-  // audioVisualizerGridRowCount: 25,
-  // audioVisualizerGridColumnCount: 25,
-  // audioVisualizerType: 'wave',
-  // audioVisualizerWaveLineWidth: 3,
-  // audioVisualizerType: 'aura',
+  // AION brand audio visualization
+  audioVisualizerType: 'aura',
+  audioVisualizerColor: '#E94E9A',
+  audioVisualizerColorDark: '#E94E9A',
+  audioVisualizerColorShift: 0.4,
 
   // agent dispatch configuration
   agentName: process.env.AGENT_NAME ?? undefined,
