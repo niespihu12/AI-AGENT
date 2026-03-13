@@ -1,0 +1,24 @@
+<svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+  
+  <!-- Brazos -->
+  <g stroke="#2EA3E6" stroke-width="14" stroke-linecap="round" fill="none">
+    <path d="M40 40 Q70 70 80 80"></path>
+    <path d="M120 40 Q90 70 80 80"></path>
+    <path d="M40 120 Q70 90 80 80"></path>
+    <path d="M120 120 Q90 90 80 80"></path>
+  </g>
+
+  <!-- Nodos -->
+  <!-- Esquinas -->
+  <circle cx="40" cy="40" r="8" fill="#2EA3E6"></circle>
+  <circle cx="120" cy="40" r="8" fill="#2EA3E6"></circle>
+  <circle cx="40" cy="120" r="8" fill="#2EA3E6"></circle>
+  <circle cx="120" cy="120" r="8" fill="#2EA3E6"></circle>
+
+  <!-- Centro -->
+  <circle cx="80" cy="80" r="9" fill="#2EA3E6"></circle>
+
+  <!-- Nodo lateral derecho -->
+  <circle cx="132" cy="80" r="8" fill="#2EA3E6"></circle>
+
+</svg>

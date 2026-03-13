@@ -1,0 +1,23 @@
+<svg width="220" height="220" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- Anillo externo -->
+  <circle cx="110" cy="110" r="70" stroke="#8237E8" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="180 40"></circle>
+
+  <!-- Conexiones internas -->
+  <g stroke="#8237E8" stroke-width="10" stroke-linecap="round" fill="none">
+    <path d="M110 110 Q110 60 110 40"></path>
+    <path d="M110 110 Q160 110 180 110"></path>
+    <path d="M110 110 Q110 160 110 180"></path>
+    <path d="M110 110 Q60 110 40 110"></path>
+  </g>
+
+  <!-- Nodos externos (vehículos) -->
+  <circle cx="110" cy="40" r="9" fill="#8237E8"></circle>
+  <circle cx="180" cy="110" r="9" fill="#8237E8"></circle>
+  <circle cx="110" cy="180" r="9" fill="#8237E8"></circle>
+  <circle cx="40" cy="110" r="9" fill="#8237E8"></circle>
+
+  <!-- Núcleo IA -->
+  <circle cx="110" cy="110" r="18" fill="#8237E8"></circle>
+
+</svg>

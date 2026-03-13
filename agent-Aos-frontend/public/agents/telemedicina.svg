@@ -1,0 +1,16 @@
+<svg width="220" height="200" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gradPink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF0A78"></stop>
+      <stop offset="100%" stop-color="#C8006A"></stop>
+    </linearGradient>
+  </defs>
+
+  <path d="
+      M 50 70
+      C 50 40, 85 40, 110 70
+      C 135 40, 170 40, 170 70
+      C 160 95, 135 120, 110 160
+      C 85 120, 60 95, 50 70
+    " fill="none" stroke="url(#gradPink)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>

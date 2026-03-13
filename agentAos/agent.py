@@ -14,7 +14,7 @@ from livekit.plugins import (
 from livekit.plugins import liveavatar
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 from prompts import AGENT_INSTRUCTIONS
-from tools import end_call
+from tools import end_call, show_agents
 import os
 
 load_dotenv(".env.local")
@@ -22,7 +22,7 @@ load_dotenv(".env.local")
 
 class Assistant(Agent):
     def __init__(self) -> None:
-        super().__init__(instructions=AGENT_INSTRUCTIONS, tools=[end_call])
+        super().__init__(instructions=AGENT_INSTRUCTIONS, tools=[show_agents, end_call])
 
 
 server = AgentServer()
@@ -32,8 +32,7 @@ server = AgentServer()
 async def my_agent(ctx: agents.JobContext):
     session = AgentSession(
         stt=openai.STT(
-            model="whisper-1",
-            language="es",
+            model="whisper-1"
         ),
         llm=openai.responses.LLM(model="gpt-5-mini", temperature=0.7),
         tts=elevenlabs.TTS(
@@ -48,6 +47,8 @@ async def my_agent(ctx: agents.JobContext):
         ),
         vad=silero.VAD.load(),
     )
+    
+    
 
     # avatar = simli.AvatarSession(
     #     simli_config=simli.SimliConfig(
@@ -57,6 +58,15 @@ async def my_agent(ctx: agents.JobContext):
     # )
 
     # await avatar.start(session, room=ctx.room)
+    
+    avatar = anam.AvatarSession(
+        persona_config=anam.PersonaConfig(
+            name="Bussie",
+            avatarId="b07feef5-9aac-4cf3-a987-a7e9054e9355",
+        )
+    )
+
+    await avatar.start(session, room=ctx.room)
 
     await session.start(
         room=ctx.room,
@@ -74,7 +84,7 @@ async def my_agent(ctx: agents.JobContext):
     )
 
     await session.generate_reply(
-        instructions="Preséntate como Valeria con calidez y energía. Di algo como: Hola, soy Valeria, tu asistente inteligente de AION. Estoy aquí para ayudarte a descubrir cómo nuestros agentes de inteligencia artificial pueden transformar la operación de tu empresa con resultados desde el primer día. Luego haz una pausa breve y pregunta de forma natural: Cuéntame, ¿qué te gustaría conocer primero? Puedo hablarte sobre las industrias que impactamos o los beneficios que nuestros agentes pueden ofrecer a tu empresa. Mantén el tono conversacional, cálido y profesional. No uses listas, viñetas ni markdown. Recuerda que es una conversación por voz."
+        instructions="Saluda diciendo \"Hola soy Valeria de AION\". Presenta las 6 industrias: Ventas, Finanzas, Cobranza, Logística, Soporte e Infraestructura. Pregunta en cuál necesita ayuda. Máximo 3-4 líneas, sin markdown ni emojis."
     )
 
 

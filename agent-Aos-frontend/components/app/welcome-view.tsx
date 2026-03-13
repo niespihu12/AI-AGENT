@@ -344,7 +344,7 @@ export const WelcomeView = ({
               transition={{ duration: 0.8, delay: 0.5, ease: EASE_PREMIUM }}
             >
               Conversaciones que transforman tu empresa. Descubre nuestras automatizaciones y
-              soluciones de inteligencia artificial diseñadas para optimizar tus procesos.
+              soluciones de inteligencia artificial diseñadas para optimizar tus flujos de trabajo.
             </motion.p>
 
             {/* Waveform */}
@@ -433,7 +433,7 @@ export const WelcomeView = ({
               style={{ background: 'linear-gradient(90deg, transparent, rgba(233,78,154,0.35))' }}
             />
             <span className="text-foreground font-mono text-[9px] tracking-[0.3em] uppercase opacity-30">
-              AION × Grupo AOS — Tecnología que transforma
+              AION × Grupo AOS — Inteligencia Artifial En Acción
             </span>
           </motion.div>
         </div>
