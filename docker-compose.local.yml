@@ -1,0 +1,60 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# AION — Stack LOCAL (Agent + Frontend en Docker, LiveKit Cloud para WebRTC)
+#
+# RAZÓN: Windows Docker Desktop tiene limitaciones de red que impiden ICE/WebRTC
+# con LiveKit self-hosted. En EC2 (Linux) se usa docker-compose.yml con
+# LiveKit self-hosted y todo funciona correctamente.
+#
+# Uso: docker compose -f docker-compose.local.yml up --build
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  agent:
+    build:
+      context: ./agentAos
+      dockerfile: Dockerfile
+    container_name: aion-agent
+    restart: unless-stopped
+    environment:
+      # Agent se conecta a LiveKit Cloud (outbound WSS desde Docker — funciona OK)
+      LIVEKIT_URL: ${LIVEKIT_URL_CLOUD}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      ELEVEN_API_KEY: ${ELEVEN_API_KEY}
+      ANAM_API_KEY: ${ANAM_API_KEY}
+      LIVEAVATAR_API_KEY: ${LIVEAVATAR_API_KEY}
+      SIMLI_API_KEY: ${SIMLI_API_KEY}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+    networks:
+      - aion-local
+
+  frontend:
+    build:
+      context: ./agent-Aos-frontend
+      dockerfile: Dockerfile
+      args:
+        LIVEKIT_URL: ${LIVEKIT_URL_CLOUD}
+        LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+        LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+        AGENT_NAME: ${AGENT_NAME}
+    container_name: aion-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      LIVEKIT_URL: ${LIVEKIT_URL_CLOUD}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      AGENT_NAME: ${AGENT_NAME}
+      NODE_ENV: production
+    networks:
+      - aion-local
+
+networks:
+  aion-local:
+    driver: bridge

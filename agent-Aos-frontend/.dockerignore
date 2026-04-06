@@ -1,0 +1,12 @@
+.next
+node_modules
+.env
+.env.local
+.env*.local
+*.md
+.git
+.gitignore
+.eslintrc*
+.prettier*
+Dockerfile
+.dockerignore

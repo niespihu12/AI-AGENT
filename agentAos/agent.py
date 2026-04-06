@@ -15,6 +15,7 @@ from livekit.plugins import liveavatar
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 from prompts import AGENT_INSTRUCTIONS
 from tools import end_call, show_agents
+from google.genai.types import Modality
 import os
 
 load_dotenv(".env.local")
@@ -30,11 +31,29 @@ server = AgentServer()
 
 @server.rtc_session(agent_name="my-agent")
 async def my_agent(ctx: agents.JobContext):
+    # session = AgentSession(
+    #     stt=openai.STT(
+    #         model="whisper-1"
+    #     ),
+    #     llm=openai.responses.LLM(model="gpt-5-mini", temperature=0.7),
+    #     tts=elevenlabs.TTS(
+    #         voice_id="b2htR0pMe28pYwCY9gnP",
+    #         model="eleven_flash_v2_5",
+    #             voice_settings=elevenlabs.VoiceSettings(
+    #                 stability=0.5,
+    #                 similarity_boost=0.80,
+    #                 speed=1.0,
+    #             ),
+    #             language="es",
+    #     ),
+    #     vad=silero.VAD.load(),
+    # )
+    
     session = AgentSession(
-        stt=openai.STT(
-            model="whisper-1"
+        llm=openai.realtime.RealtimeModel(
+            model="gpt-realtime",
+            modalities=["text"],
         ),
-        llm=openai.responses.LLM(model="gpt-5-mini", temperature=0.7),
         tts=elevenlabs.TTS(
             voice_id="b2htR0pMe28pYwCY9gnP",
             model="eleven_flash_v2_5",
@@ -45,11 +64,64 @@ async def my_agent(ctx: agents.JobContext):
             ),
             language="es",
         ),
-        vad=silero.VAD.load(),
     )
     
+    # session = AgentSession(
+    #     llm=google.realtime.RealtimeModel(
+    #         modalities=[Modality.TEXT]
+    #     ),
+    #     tts=elevenlabs.TTS(
+    #         voice_id="b2htR0pMe28pYwCY9gnP",
+    #         model="eleven_flash_v2_5",
+    #         voice_settings=elevenlabs.VoiceSettings(
+    #             stability=0.5,
+    #             similarity_boost=0.80,
+    #             speed=1.0,
+    #         ),
+    #         language="es",
+    #     ),
+    # )
     
-
+    # session = AgentSession(
+    #     stt=elevenlabs.STT(),
+    #     llm=google.LLM(
+    #         model="gemini-2.5-flash",
+    #         temperature=0.7,
+    #     ),
+    #     tts=elevenlabs.TTS(
+    #         voice_id="b2htR0pMe28pYwCY9gnP",
+    #         model="eleven_flash_v2_5",
+    #             voice_settings=elevenlabs.VoiceSettings(
+    #                 stability=0.5,
+    #                 similarity_boost=0.80,
+    #                 speed=1.0,
+    #             ),
+    #             language="es",
+    #     ),
+    #     vad=silero.VAD.load(),
+    #     turn_detection=MultilingualModel(),
+    # )
+    
+    # session = AgentSession(
+    #     stt=elevenlabs.STT(),
+    #     llm=openai.LLM.with_ollama(
+    #         model="granite4:3b",
+    #         base_url="http://localhost:11434/v1",
+    #     ),
+    #     tts=elevenlabs.TTS(
+    #         voice_id="b2htR0pMe28pYwCY9gnP",
+    #         model="eleven_flash_v2_5",
+    #             voice_settings=elevenlabs.VoiceSettings(
+    #                 stability=0.5,
+    #                 similarity_boost=0.80,
+    #                 speed=1.0,
+    #             ),
+    #             language="es",
+    #     ),
+    #     vad=silero.VAD.load(),
+    #     turn_detection=MultilingualModel(),
+    # )
+    
     # avatar = simli.AvatarSession(
     #     simli_config=simli.SimliConfig(
     #         api_key=os.getenv("SIMLI_API_KEY"),
@@ -61,8 +133,8 @@ async def my_agent(ctx: agents.JobContext):
     
     avatar = anam.AvatarSession(
         persona_config=anam.PersonaConfig(
-            name="Bussie",
-            avatarId="b07feef5-9aac-4cf3-a987-a7e9054e9355",
+            name="AION",
+            avatarId="ee63c784-214b-48aa-88ab-f1a538de9b2f",
         )
     )
 
