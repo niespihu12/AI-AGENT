@@ -12,11 +12,13 @@ import { ViewController } from '@/components/app/view-controller';
 import { Toaster } from '@/components/ui/sonner';
 import { useAgentErrors } from '@/hooks/useAgentErrors';
 import { useDebugMode } from '@/hooks/useDebug';
+import { useRuntimeGuards } from '@/hooks/useRuntimeGuards';
 import { getSandboxTokenSource } from '@/lib/utils';
 
 const IN_DEVELOPMENT = process.env.NODE_ENV !== 'production';
 
 function AppSetup() {
+  useRuntimeGuards();
   useDebugMode({ enabled: IN_DEVELOPMENT });
   useAgentErrors();
 

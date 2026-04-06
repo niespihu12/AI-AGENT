@@ -221,11 +221,13 @@ function StatChip({ value, label }: { value: string; label: string }) {
 interface WelcomeViewProps {
   startButtonText: string;
   onStartCall: () => void;
+  helperMessage?: string;
 }
 
 export const WelcomeView = ({
   startButtonText,
   onStartCall,
+  helperMessage,
   ref,
 }: React.ComponentProps<'div'> & WelcomeViewProps) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -363,7 +365,7 @@ export const WelcomeView = ({
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.75, ease: EASE_PREMIUM }}
-              className="flex flex-wrap items-center gap-4"
+              className="flex flex-col items-start gap-4"
             >
               <div
                 className="relative cursor-pointer"
@@ -418,6 +420,12 @@ export const WelcomeView = ({
                   </span>
                 </Button>
               </div>
+
+              {helperMessage && (
+                <p className="max-w-md text-sm leading-relaxed text-[#00D9F5]">
+                  {helperMessage}
+                </p>
+              )}
             </motion.div>
           </div>
 
