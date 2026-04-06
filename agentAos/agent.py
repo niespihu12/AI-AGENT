@@ -20,16 +20,33 @@ import os
 
 load_dotenv(".env.local")
 
+AGENT_NAME = os.getenv("AGENT_NAME", "my-agent")
+
+
+def get_max_agent_jobs() -> int:
+    try:
+        return max(1, int(os.getenv("MAX_AGENT_JOBS", "2")))
+    except ValueError:
+        return 2
+
+
+MAX_AGENT_JOBS = get_max_agent_jobs()
+
+
+def compute_load(agent_server: AgentServer) -> float:
+    return min(len(agent_server.active_jobs) / MAX_AGENT_JOBS, 1.0)
+
 
 class Assistant(Agent):
     def __init__(self) -> None:
         super().__init__(instructions=AGENT_INSTRUCTIONS, tools=[show_agents, end_call])
 
 
-server = AgentServer()
+server = AgentServer(host="0.0.0.0", port=8081, load_threshold=0.75)
+server.load_fnc = compute_load
 
 
-@server.rtc_session(agent_name="my-agent")
+@server.rtc_session(agent_name=AGENT_NAME)
 async def my_agent(ctx: agents.JobContext):
     # session = AgentSession(
     #     stt=openai.STT(

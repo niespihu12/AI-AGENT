@@ -1,0 +1,14 @@
+{
+    email {$LETSENCRYPT_EMAIL:admin@example.com}
+}
+
+:80 {
+    @canonical host {$APP_DOMAIN:localhost}
+    redir @canonical https://{host}{uri} permanent
+
+    reverse_proxy frontend:3000
+}
+
+{$APP_DOMAIN:localhost} {
+    reverse_proxy frontend:3000
+}

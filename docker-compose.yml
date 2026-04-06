@@ -1,154 +1,87 @@
-version: "3.9"
-
-# ─────────────────────────────────────────────────────────────────────────────
-# AION by AOS — Stack completo en EC2
-#
-# Servicios:
-#   livekit   → WebRTC server + TURN integrado
-#   agent     → Agente Python (voz + avatar)
-#   frontend  → Next.js UI
-#   nginx     → Reverse proxy + TLS termination
-#
-# Uso:
-#   cp .env.example .env   → completar variables
-#   docker compose up -d
-# ─────────────────────────────────────────────────────────────────────────────
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 services:
-
-  # ── LiveKit Server ─────────────────────────────────────────────────────────
-  livekit:
-    image: livekit/livekit-server:latest
-    container_name: aion-livekit
-    restart: unless-stopped
-    command: --config /etc/livekit/livekit.yaml
-    volumes:
-      - ./livekit.yaml:/etc/livekit/livekit.yaml:ro
-    ports:
-      # Señalización WebSocket (Nginx hace proxy a este puerto)
-      - "7880:7880"
-      # WebRTC TCP fallback (expuesto directamente, sin proxy)
-      - "7881:7881/tcp"
-      # WebRTC UDP mux (media principal)
-      - "7882:7882/udp"
-      # TURN UDP
-      - "3478:3478/udp"
-      # TURNS TCP (TLS, manejado por Nginx externamente)
-      - "5349:5349/tcp"
-      # ICE/media UDP (rango necesario para WebRTC)
-      - "50000-60000:50000-60000/udp"
-    environment:
-      # Las variables se interpolan en livekit.yaml
-      LIVEKIT_DOMAIN: ${LIVEKIT_DOMAIN}
-      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
-      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
-    networks:
-      - aion-internal
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:7880/"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 10s
-
-  # ── Agent Python ───────────────────────────────────────────────────────────
   agent:
     build:
       context: ./agentAos
       dockerfile: Dockerfile
     container_name: aion-agent
     restart: unless-stopped
-    depends_on:
-      livekit:
-        condition: service_healthy
     environment:
-      # LiveKit — apunta al servidor interno del compose
-      LIVEKIT_URL: ws://livekit:7880
-      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
-      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
-      # Proveedores IA
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      ELEVEN_API_KEY: ${ELEVEN_API_KEY}
-      ANAM_API_KEY: ${ANAM_API_KEY}
-      LIVEAVATAR_API_KEY: ${LIVEAVATAR_API_KEY}
-      SIMLI_API_KEY: ${SIMLI_API_KEY}
-      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
-    networks:
-      - aion-internal
-    # El agente no expone puertos — se conecta outbound a LiveKit
+      LIVEKIT_URL: ${LIVEKIT_URL:?Set LIVEKIT_URL to your LiveKit Cloud endpoint}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET}
+      AGENT_NAME: ${AGENT_NAME:-my-agent}
+      MAX_AGENT_JOBS: ${MAX_AGENT_JOBS:-2}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY}
+      ELEVEN_API_KEY: ${ELEVEN_API_KEY:?Set ELEVEN_API_KEY}
+      ANAM_API_KEY: ${ANAM_API_KEY:?Set ANAM_API_KEY}
+      LIVEAVATAR_API_KEY: ${LIVEAVATAR_API_KEY:-}
+      SIMLI_API_KEY: ${SIMLI_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - agent_cache:/app/.cache
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging: *default-logging
 
-  # ── Frontend Next.js ────────────────────────────────────────────────────────
   frontend:
     build:
       context: ./agent-Aos-frontend
       dockerfile: Dockerfile
-      args:
-        # Estas vars se necesitan en BUILD TIME para Next.js
-        LIVEKIT_URL: ${LIVEKIT_URL_PUBLIC}        # URL pública con WSS
-        LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
-        LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
-        AGENT_NAME: ${AGENT_NAME:-my-agent}
     container_name: aion-frontend
     restart: unless-stopped
-    depends_on:
-      - livekit
     environment:
-      # Runtime: API route /api/token usa estas vars para generar JWT
-      LIVEKIT_URL: ${LIVEKIT_URL_PUBLIC}
-      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
-      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      LIVEKIT_URL: ${LIVEKIT_URL:?Set LIVEKIT_URL to your LiveKit Cloud endpoint}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?Set LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?Set LIVEKIT_API_SECRET}
       AGENT_NAME: ${AGENT_NAME:-my-agent}
       NODE_ENV: production
-    networks:
-      - aion-internal
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/api/health').then((res)=>process.exit(res.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 30s
+    logging: *default-logging
 
-  # ── Nginx (Reverse Proxy + TLS) ─────────────────────────────────────────────
-  nginx:
-    image: nginx:1.25-alpine
-    container_name: aion-nginx
+  caddy:
+    image: caddy:2-alpine
+    container_name: aion-caddy
     restart: unless-stopped
     depends_on:
-      - frontend
-      - livekit
+      frontend:
+        condition: service_healthy
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-admin@example.com}
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/conf.d:/etc/nginx/conf.d:ro
-      # Certificados SSL (generados con certbot en EC2)
-      - /etc/letsencrypt:/etc/letsencrypt:ro
-      - certbot-webroot:/var/www/certbot:ro
-    networks:
-      - aion-internal
-    healthcheck:
-      test: ["CMD", "nginx", "-t"]
-      interval: 60s
-      timeout: 5s
-      retries: 3
-
-  # ── Certbot (renovación SSL automática) ─────────────────────────────────────
-  certbot:
-    image: certbot/certbot:latest
-    container_name: aion-certbot
-    volumes:
-      - /etc/letsencrypt:/etc/letsencrypt
-      - certbot-webroot:/var/www/certbot
-    # Renovar automáticamente cada 12h (certbot decide si es necesario)
-    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'"
-    profiles:
-      - ssl  # Activar solo en producción: docker compose --profile ssl up -d
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *default-logging
 
 volumes:
-  certbot-webroot:
-
-networks:
-  aion-internal:
-    driver: bridge
+  agent_cache:
+  caddy_data:
+  caddy_config:
